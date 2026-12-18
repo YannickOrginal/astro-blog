@@ -18,7 +18,6 @@ const blog = defineCollection({
 			// is actually validated and exposed instead of silently dropped.
 			tags: z.array(z.string()).default([]),
 			draft: z.boolean().default(false),
-			aiAssisted: z.boolean().default(false),
 		}),
 });
 

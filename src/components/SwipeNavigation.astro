@@ -1,44 +1,45 @@
 ---
 import { getCollection } from 'astro:content';
-import { postUrl } from '../lib/slugs';
+import { getPostUrl } from '../lib/slugs';
 
 /**
- * Swipe-Navigation.
+ * Swipe navigation.
  *
- * Reihenfolge der Seiten, in der gewischt wird:
- *   Startseite → Blog-Übersicht → alle Beiträge (neuester zuerst) → Über mich
+ * Order of pages as swiped:
+ *   Home → Blog overview → all posts (newest first) → About
  *
- * Die Liste wird zur Buildzeit aus dem Content-Collection erzeugt, damit
- * Blogbeiträge automatisch enthalten sind, sobald ein neuer Beitrag
- * hinzukommt. Vorher war die Route-Liste hart auf drei Seiten genagelt,
- * wodurch die Wischgeste auf Artikelseiten ins Leere lief.
+ * The route list is generated at build time from the content collection, so
+ * new posts are included automatically. Previously the route list was hard
+ * coded to three pages, which made the swipe gesture dead on post pages.
  */
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const routes = ['/', '/blog', ...posts.map((post) => postUrl(post.id)), '/about'];
+const routes = ['/', '/blog', ...posts.map((post) => getPostUrl(post.id)), '/about'];
 ---
 
 <slot />
 
 <script is:inline define:vars={{ routes }}>
   (() => {
-    const MIN_SWIPE_X = 60;      // Mindestbreite in px für eine Wischgeste
-    const MAX_DRIFT_Y = 80;      // max. vertikale Abweichung, sonst ist es Scrollen
-    const RATIO = 1.5;           // horizontal muss klar dominant sein
+    const MIN_SWIPE_X = 60;      // minimum horizontal width in px for a swipe gesture
+    const MAX_DRIFT_Y = 80;      // maximum vertical drift, otherwise it's a scroll
+    const RATIO = 1.5;           // horizontal movement must be clearly dominant
 
     function setupSwipe() {
+      // Normalize both sides: posts have trailing slashes, the pathname usually doesn't.
       const normalize = (p) => p.replace(/\/+$/, '') || '/';
-      const index = routes.indexOf(normalize(window.location.pathname));
+      const currentPath = normalize(window.location.pathname);
+      const index = routes.findIndex((r) => normalize(r) === currentPath);
       if (index === -1) return;
 
       let startX = 0;
       let startY = 0;
       let tracking = false;
 
-      // Nicht starten, wenn der Finger in einem horizontal scrollbaren
-      // Container (Code-Blöcke) oder in einem Formular landet.
+      // Don't start if the finger lands in a horizontally scrollable
+      // container (code blocks) or in a form.
       const isBlockedTarget = (el) => {
         if (!(el instanceof Element)) return false;
         if (el.closest('pre, textarea, input, select, [role="dialog"]')) return true;
@@ -70,7 +71,7 @@ const routes = ['/', '/blog', ...posts.map((post) => postUrl(post.id)), '/about'
         if (Math.abs(deltaX) < Math.abs(deltaY) * RATIO) return;
 
         const next = deltaX < 0 ? index + 1 : index - 1;
-        if (next < 0 || next >= routes.length) return;   // am Anfang/Ende: kein Wrapping
+        if (next < 0 || next >= routes.length) return;   // at the start/end: no wrapping
         window.location.href = routes[next];
       };
 

@@ -1,12 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { postSlug } from '../../lib/slugs';
+import { getPostSlug } from '../../lib/slugs';
+import { formatPostDate } from '../../lib/date';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map((post) => {
-    const cleanSlug = postSlug(post.id);
+    const cleanSlug = getPostSlug(post.id);
     return {
       params: { slug: cleanSlug },
       props: { post },
@@ -19,35 +20,37 @@ const { Content } = await render(post);
 
 const title = post.data.title;
 const desc = post.data.description;
-const rawDate = post.data.pubDate;
-let formattedDate = '';
-if (rawDate) {
-  const d = new Date(rawDate);
-  if (!isNaN(d.getTime())) {
-    formattedDate = d.toLocaleDateString('de-DE', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  }
-}
+const formattedDate = formatPostDate(post.data.pubDate);
+const heroImage = post.data.heroImage;
+// Absolute URL für og:image (Layout erwartet eine vollständige URL).
+const ogImage = heroImage && Astro.site ? new URL(heroImage.src, Astro.site).href : undefined;
 ---
 
-<Layout title={`${title} | Yannick Derouaux`} description={desc}>
-  <main class="post-container">
+<Layout title={`${title} | Yannick Derouaux`} description={desc} image={ogImage}>
+  <div class="post-container">
     <a href="/blog" class="back-link">&larr; Zurück zur Übersicht</a>
     <article class="prose card">
       <header class="post-header">
-        {formattedDate && <time datetime={new Date(rawDate).toISOString()}>{formattedDate}</time>}
+        {formattedDate && <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>}
         <h1>{title}</h1>
         {desc && <p class="description">{desc}</p>}
       </header>
+      {heroImage && (
+        <img class="post-hero" src={heroImage.src} alt={title} decoding="async" />
+      )}
+      {post.data.tags.length > 0 && (
+        <ul class="tag-list">
+          {post.data.tags.map((tag) => (
+            <li class="tag-chip">{tag}</li>
+          ))}
+        </ul>
+      )}
       <hr class="divider" />
       <div class="content">
         <Content />
       </div>
     </article>
-  </main>
+  </div>
 </Layout>
 
 <style>
@@ -76,6 +79,31 @@ if (rawDate) {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 600;
+  }
+  .post-hero {
+    width: 100%;
+    height: auto;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 1.25rem 0 0;
+  }
+  .tag-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    margin: 1.25rem 0 0;
+  }
+  .tag-chip {
+    font-size: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.15rem 0.65rem;
   }
   .post-header h1 {
     font-size: 2.25rem;

@@ -7,16 +7,23 @@
 </aside>
 
 <style>
+  /* Sticky statt fixed: das Badge schwebt unten am Viewport mit und kommt am
+     Seitenende in seinen natürlichen Fluss — direkt über dem Footer — und
+     „macht dort Halt", statt über den Footer zu schweben. */
   .floating-ai-badge {
-    position: fixed;
+    position: sticky;
     bottom: 24px;
-    right: 24px;
     z-index: 40;
-    pointer-events: auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px;
+    /* Wrapper über die volle Breite: Klicks dürfen nur die Circle fangen. */
+    pointer-events: none;
     user-select: none;
   }
 
   .circle-ai {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -48,7 +55,7 @@
   @media (max-width: 640px) {
     .floating-ai-badge {
       bottom: 14px;
-      right: 14px;
+      padding: 0 14px;
     }
     .circle-ai {
       width: 36px;

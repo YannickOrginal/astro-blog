@@ -1,0 +1,130 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Impressum | Yannick Derouaux"
+  description="Anbieterkennzeichnung gemäß § 18 Abs. 1 MStV: Yannick Derouaux, Stadtwaldstraße 221, 41179 Mönchengladbach."
+>
+  <div class="container">
+    <section class="legal-header">
+      <span class="legal-tag">Anbieterkennzeichnung</span>
+      <h1>Impressum</h1>
+      <p class="legal-sub">Angaben gemäß § 18 Abs. 1 MStV</p>
+    </section>
+
+    <div class="legal-grid">
+      <div class="card legal-card">
+        <h2>Anschrift</h2>
+        <address class="address-block">
+          Yannick Derouaux<br />
+          Stadtwaldstraße 221<br />
+          41179 Mönchengladbach<br />
+          Deutschland
+        </address>
+      </div>
+
+      <div class="card legal-card">
+        <h2>Kontakt</h2>
+        <p class="contact-label">E-Mail</p>
+        <a class="contact-link" href="mailto:Yannick.Derouaux@googlemail.com">
+          Yannick.Derouaux@googlemail.com
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .container {
+    max-width: var(--container-width);
+    margin: 40px auto;
+    padding: 0 var(--content-padding) 80px;
+  }
+
+  .legal-header {
+    margin-bottom: 2.5rem;
+  }
+
+  /* Monospace-Akzent wie die tech-tags auf der Startseite — bindet die
+     Seite in die bestehende Typo-Sprache ein. */
+  .legal-tag {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .legal-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin: 0 0 0.5rem 0;
+  }
+
+  .legal-sub {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .legal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .legal-card {
+    padding: 1.5rem;
+  }
+
+  .legal-card h2 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.2rem;
+    color: var(--text-main);
+  }
+
+  .address-block {
+    font-style: normal;
+    line-height: 1.7;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .contact-label {
+    margin: 0 0 0.35rem 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+  }
+
+  .contact-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+
+  .contact-link:hover {
+    color: var(--accent-contrast);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .legal-grid {
+      grid-template-columns: 1fr;
+    }
+    .legal-header h1 {
+      font-size: 2rem;
+    }
+  }
+</style>

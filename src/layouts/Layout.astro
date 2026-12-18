@@ -1,15 +1,20 @@
 ---
 import Header from '../components/Header.astro';
 import AiBadge from '../components/AiBadge.astro';
+import SwipeNavigation from '../components/SwipeNavigation.astro';
+import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Absolute URL für og:image (z. B. Hero-Bild eines Posts). */
+  image?: string;
 }
 
-const { title = `${SITE_TITLE} | Living Proof`, description = SITE_DESCRIPTION } = Astro.props;
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, image } = Astro.props;
+const canonicalURL = Astro.url.href;
 ---
 
 <!doctype html>
@@ -20,14 +25,36 @@ const { title = `${SITE_TITLE} | Living Proof`, description = SITE_DESCRIPTION }
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {image && <meta property="og:image" content={image} />}
+    <!-- Theme-Klasse vor dem ersten Paint setzen, sonst blitzt das helle Default-Theme auf (FOUC). Logik identisch zum Toggle in Header.astro. -->
+    <script is:inline>
+      (() => {
+        const theme = localStorage.getItem('yd_theme') || 'night';
+        const root = document.documentElement;
+        root.classList.remove('theme-night', 'theme-sunset');
+        if (theme === 'night') root.classList.add('theme-night');
+        if (theme === 'sunset') root.classList.add('theme-sunset');
+      })();
+    </script>
   </head>
   <body>
     <Header />
-    <main class="site-main">
-      <slot />
-    </main>
+    <SwipeNavigation>
+      <main class="site-main">
+        <slot />
+      </main>
+    </SwipeNavigation>
+    <!-- KI-Hinweis: Das Projekt wurde durchgehend KI-unterstützt entwickelt; Badge bewusst sitewide.
+         Sticky (nicht fixed): hält unten am Viewport, „landet" am Seitenende direkt über dem Footer. -->
     <AiBadge />
-    <script src="/scripts/swipe.js" defer></script>
+    <Footer />
   </body>
 </html>
 
@@ -40,7 +67,9 @@ const { title = `${SITE_TITLE} | Living Proof`, description = SITE_DESCRIPTION }
 
   @media (max-width: 640px) {
     .site-main {
-      padding-top: 4.75rem !important;
+      /* Header mobil: top 0.5rem + Höhe 54px = Unterkante 62px.
+         5.5rem (88px) lassen ~26px Luft unter der Header-Pill. */
+      padding-top: 5.5rem !important;
     }
   }
 </style>

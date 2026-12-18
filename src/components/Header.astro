@@ -40,6 +40,16 @@ const currentPath = pathname.replace(/\/$/, "");
   </header>
 </div>
 
+<style is:inline>
+  /* Milchglas-Blur: bewusst is:inline, damit Astro's CSS-Pipeline die
+     unpräfixierte Eigenschaft nicht verwirft (siehe Kommentar in
+     global.css). Geometrie + Hintergrund liegen in global.css. */
+  .header-backdrop {
+    backdrop-filter: blur(11px) saturate(175%);
+    -webkit-backdrop-filter: blur(11px) saturate(175%);
+  }
+</style>
+
 <script is:inline>
   (() => {
     const root = document.documentElement;
@@ -132,24 +142,9 @@ const currentPath = pathname.replace(/\/$/, "");
 </script>
 
 <style>
-  :root {
-    --header-bg: rgba(255, 255, 255, 0.7);
-    --header-border: rgba(0, 0, 0, 0.08);
-    --header-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.15);
-  }
-
-  :global(.theme-night) {
-    --header-bg: rgba(11, 15, 23, 0.65);
-    --header-border: rgba(255, 255, 255, 0.12);
-    --header-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
-  }
-
-  :global(.theme-sunset) {
-    --header-bg: rgba(30, 18, 38, 0.7);
-    --header-border: rgba(255, 255, 255, 0.15);
-    --header-shadow: 0 20px 40px -15px rgba(15, 5, 20, 0.7);
-  }
-
+  /* Die Theme-Tokens (--header-bg/-border/-shadow) und der Glas-Effekt für
+     .header-backdrop liegen in global.css — dort überlebt backdrop-filter
+     den Build (siehe Kommentar dort). */
   .header-floating-wrapper {
     position: fixed;
     top: 1rem;
@@ -172,18 +167,6 @@ const currentPath = pathname.replace(/\/$/, "");
     border: 1px solid var(--header-border);
     box-shadow: var(--header-shadow);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  /* Eigene Ebene für Backdrop-Filter löst Rendering-Artefakte */
-  .header-backdrop {
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    background: var(--header-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    z-index: 0;
-    pointer-events: none;
   }
 
   .nav-container {

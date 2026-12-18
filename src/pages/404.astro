@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Seite nicht gefunden | Yannick Derouaux">
+  <div class="notfound">
+    <p class="notfound-code">404</p>
+    <h1>Seite nicht gefunden</h1>
+    <p class="notfound-text">
+      Diese Seite existiert nicht (mehr). Vielleicht findest du hier den Weg zurück:
+    </p>
+    <nav class="notfound-links" aria-label="Navigation zurück">
+      <a href="/">Zur Startseite</a>
+      <a href="/blog">Zum Blog</a>
+      <a href="/about">Über mich</a>
+    </nav>
+  </div>
+</Layout>
+
+<style>
+  .notfound {
+    max-width: 800px;
+    margin: 80px auto;
+    padding: 0 24px 80px;
+    text-align: center;
+  }
+  .notfound-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 0.5rem;
+    line-height: 1;
+  }
+  .notfound h1 {
+    color: var(--text-main);
+    margin: 0 0 1rem;
+  }
+  .notfound-text {
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+  .notfound-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .notfound-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .notfound-links a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 640px) {
+    .notfound {
+      margin: 40px auto;
+      padding: 0 16px 60px;
+    }
+    .notfound-code {
+      font-size: 3rem;
+    }
+  }
+</style>

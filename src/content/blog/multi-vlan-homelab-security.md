@@ -2,7 +2,6 @@
 title: 'Netzwerksegmentierung mit Multi-VLAN und DNS-Sinkhole'
 description: 'Architektur eines isolierten Heimnetzwerks mit VLAN-Trunking, Gast-/IoT-Trennung und redundanter DNS-Filterung.'
 pubDate: 2026-09-28
-heroImage: '../../assets/blog-placeholder-2.jpg'
 ---
 
 ## Netzwerktrennung nach Zero-Trust-Prinzipien
@@ -15,4 +14,4 @@ Standard-Heimnetzwerke behandeln alle Clients gleichberechtigt – vom Smart-TV 
 3. Gast-Netzwerk: Vollständig isolierter Internetzugang.
 
 ### DNS-Filterung & Resolver
-Die Auflösung erfolgt lokal über Pi-hole / AdGuard Home mit Upstream-Anbindung an rekursive Unbound-Instanzen, um Telemetrie und Tracking deterministisch am Gateway zu blockieren.
+Die Auflösung erfolgt lokal über Pi-hole / AdGuard Home mit Upstream-Anbindung an rekursive Unbound-Instanzen, um Telemetrie und Tracking zuverlässig am Gateway zu blockieren.

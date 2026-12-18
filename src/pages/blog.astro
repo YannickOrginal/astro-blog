@@ -1,36 +1,33 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { postUrl } from '../lib/slugs';
+import { getPostUrl } from '../lib/slugs';
+import { formatPostDate } from '../lib/date';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)) || [];
 posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<Layout title="Blog | Yannick Derouaux" description="Deep Dives zu Systemarchitekturen, Netzwerk-Segmentierung, Kraftwerksdokumentation und lokalen KI-Toolchains.">
+<Layout title="Blog | Yannick Derouaux" description="Beiträge zu Kraftwerksdokumentation (KKS), Netzwerk-Segmentierung und lokalen KI-Toolchains – aus dem eigenen Projektalltag.">
   <div class="blog-container">
     <header class="blog-header">
-      <h1 class="headline">Projekte-Blog &amp; Deep Dives</h1>
+      <h1 class="headline">Projekte &amp; Praxis</h1>
       <p class="lead-text">
-        Detaillierte Einblicke in Systemarchitekturen, Netzwerk-Segmentierung, Kraftwerksdokumentation und lokale KI-Toolchains.
+        Hier notiere ich, was ich baue und lerne: KKS-Dokumentation im Kraftwerk, Heimnetz-Segmentierung und lokale Coding-Agenten.
       </p>
     </header>
 
     <div class="blog-stack">
       {posts.map((post) => {
-        const slug = postUrl(post.id);
+        const slug = getPostUrl(post.id);
         const title = post.data.title;
         const desc = post.data.description;
-        const rawDate = post.data.pubDate;
-        let formattedDate = '';
-        if (rawDate) {
-          const d = new Date(rawDate);
-          if (!isNaN(d.getTime())) {
-            formattedDate = d.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
-          }
-        }
+        const formattedDate = formatPostDate(post.data.pubDate);
         return (
           <article class="card blog-card">
+            {post.data.heroImage && (
+              <img class="card-hero" src={post.data.heroImage.src} alt="" loading="lazy" decoding="async" />
+            )}
             <h2 class="card-title">{title}</h2>
             {formattedDate && <time class="card-date">{formattedDate}</time>}
             {desc && <p class="card-desc">{desc}</p>}
@@ -73,6 +70,14 @@ posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
+  }
+  .card-hero {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
   }
   .card-title {
     margin: 0 0 0.5rem 0;
